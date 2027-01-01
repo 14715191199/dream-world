@@ -147,8 +147,13 @@ PAGES.dreamEdit=function(p){const d=p.id?S.dreams.find(x=>x.id===p.id):null;cons
  <label class="f">梦境标题</label><input type="text" id="f_title" value="${esc(v.title||'')}" placeholder="给这个梦起个名字">
  <div class="grid2"><div><label class="f">日期</label><input type="date" id="f_date" value="${v.date||today()}"></div>
  <div><label class="f">醒来时间</label><input type="time" id="f_wake" value="${esc(v.wakeTime||'')}"></div></div>
- <label class="f">梦境内容</label><textarea id="f_content" placeholder="尽可能完整地写下梦境：场景、转折、感受…">${esc(v.content||'')}</textarea>
- <div class="row"><button class="btn ghost small" onclick="DW.voice('f_content')">🎙️ 语音输入</button></div>
+ <label class="f">梦境正文（长文）<span class="muted" id="f_wordcount"></span></label>
+ <textarea id="f_content" class="longtext" rows="16" placeholder="像写小说一样，完整描写这个梦：\n\n开头在哪里、看见了什么、谁出现了、发生了什么转折、你的感受、梦是怎么结束的…\n\n不用管文笔，先把细节都写下来，写得越长，记得越牢。" oninput="DW.wordCount()">${esc(v.content||'')}</textarea>
+ <div class="row"><button class="btn ghost small" onclick="DW.voice('f_content')">🎙️ 语音输入</button>
+ <button class="btn ghost small" onclick="DW.fullWrite()">⛶ 全屏写作</button>
+ <button class="btn ghost small" onclick="DW.insertPara()">＋ 新段落</button></div>
+ <p class="muted" style="margin-top:6px">正文支持长文分段，边写边自动暂存草稿，不怕手滑丢失。</p>
+ <script>setTimeout(()=>DW.wordCount(),50)</script>
  <label class="f">关键词</label><input type="text" id="f_keywords" value="${esc((v.keywords||[]).join(' '))}" placeholder="森林 河流 飞行">
  <div class="grid2"><div><label class="f">人物</label><input type="text" id="f_people" value="${esc((v.people||[]).join(' '))}"></div>
  <div><label class="f">地点</label><input type="text" id="f_places" value="${esc((v.places||[]).join(' '))}"></div>
@@ -569,6 +574,15 @@ PAGES.dataManage=function(){return `<div class="card"><b>🔒 本地优先</b>
 let affirmMinutes=3;
 window.DW={
  go,back,tab,
+ wordCount(){const el=document.getElementById('f_content');if(!el)return;
+  const n=el.value.replace(/\s/g,'').length;const w=document.getElementById('f_wordcount');
+  if(w)w.textContent=' · '+n+' 字';
+  try{localStorage.setItem('dw_draft',el.value)}catch(e){}},
+ insertPara(){const el=document.getElementById('f_content');if(!el)return;
+  el.value=el.value.replace(/\n*$/,'')+'\n\n';el.focus();
+  el.setSelectionRange(el.value.length,el.value.length);this.wordCount();},
+ fullWrite(){const el=document.getElementById('f_content');if(!el)return;
+  el.classList.toggle('fullscreen-write');el.focus();},
  toggleDaily(id,xp){const ds=dailyState();const i=ds.done.indexOf(id);
   if(i>=0)ds.done.splice(i,1);else{ds.done.push(id);gainXP(xp,'每日任务');}save();render();},
  diarySearch(v){diaryFilter.q=v;const pos=$('#dq').selectionStart;render();const el=$('#dq');el.focus();el.setSelectionRange(pos,pos);},
