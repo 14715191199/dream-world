@@ -210,7 +210,7 @@ PAGES.calendar=function(){const y=calMonth.getFullYear(),m=calMonth.getMonth();
 
 PAGES.repeat=function(){const cats=[['地点','places'],['人物','people'],['物品','items'],['事件','events'],['标签/主题','tags']];
  const emo=freq(S.dreams.flatMap(d=>d.emotions||[]));
- return `<div class="card"><p class="muted">基于本地标签与关键词统计（非 AI 分析）。出现次数越多，越可能是你的梦境信号——下次在梦中遇到它时，记得做现实检验。你可以在编辑梦境时手动修正这些元素。</p></div>`+
+ return `<div class="card"><p class="muted">基于本地标签与关键词统计。出现次数越多，越可能是你的梦境信号——下次在梦中遇到它时，记得做现实检验。你可以在编辑梦境时手动修正这些元素。</p></div>`+
  cats.map(c=>{const f=freq(S.dreams.flatMap(d=>d[c[1]]||[])).filter(x=>x[1]>=1).slice(0,10);
   return `<h2 class="sec">📍 重复${c[0]}</h2><div class="card">${f.length?f.map(x=>`<div class="list-item"><div><b>${esc(x[0])}</b></div><div class="spacer"></div><span class="badge ${x[1]>=3?'lucid':''}">${x[1]} 次</span></div>`).join(''):'<p class="muted">暂无数据，记录梦境时填写'+c[0]+'即可统计。</p>'}</div>`;}).join('')+
  `<h2 class="sec">💗 重复情绪</h2><div class="card">${emo.length?emo.map(x=>`<div class="list-item"><div><b>${esc(x[0])}</b></div><div class="spacer"></div><span class="badge">${x[1]} 次</span></div>`).join(''):'<p class="muted">暂无情绪数据。</p>'}</div>`;};
