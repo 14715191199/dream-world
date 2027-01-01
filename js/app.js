@@ -137,8 +137,10 @@ PAGES.quick=function(){return `<div class="card gold center"><span class="big-em
  <div class="card"><label class="f">关键词（空格或逗号分隔）</label>
  <input type="text" id="qk" placeholder="森林 河流 飞行" autofocus>
  <label class="f">一句话印象（可选）</label><input type="text" id="qt" placeholder="例如：在发光的森林里飞">
- <div class="row" style="margin-top:14px"><button class="btn gold" onclick="DW.saveQuick()">保存关键词</button>
- <button class="btn ghost" id="voiceBtn" onclick="DW.voice('qk')">🎙️ 语音输入</button></div>
+ <label class="f">梦境正文（长文，可选）<span class="muted" id="q_wordcount"></span></label>
+ <textarea id="qc" class="longtext" rows="12" placeholder="趁还记得，像写小说一样完整描写这个梦：开头在哪里、看见了什么、谁出现了、发生了什么、你的感受…写得越长记得越牢。" oninput="document.getElementById('q_wordcount').textContent=' · '+this.value.replace(/\\s/g,'').length+' 字'"></textarea>
+ <div class="row" style="margin-top:14px"><button class="btn gold" onclick="DW.saveQuick()">保存梦境</button>
+ <button class="btn ghost" id="voiceBtn" onclick="DW.voice('qc')">🎙️ 语音输入正文</button></div>
  <p class="muted" style="margin-top:10px">语音输入取决于设备浏览器支持；不支持时会提示。</p></div>`;};
 
 const EMOTIONS=['喜悦','平静','好奇','兴奋','紧张','恐惧','悲伤','愤怒','惊奇','怀念','自由','困惑'];
@@ -588,9 +590,10 @@ window.DW={
  diarySearch(v){diaryFilter.q=v;const pos=$('#dq').selectionStart;render();const el=$('#dq');el.focus();el.setSelectionRange(pos,pos);},
  diaryFav(){diaryFilter.fav=!diaryFilter.fav;render();},
  diaryTag(t){diaryFilter.tag=diaryFilter.tag===t?'':t;render();},
- saveQuick(){const kw=splitTags($('#qk').value);if(!kw.length){toast('先写几个关键词');return;}
-  S.dreams.unshift({id:uid(),title:$('#qt').value.trim()||kw.slice(0,3).join(' · '),date:today(),keywords:kw,
-   content:'',tags:kw.slice(0,3),people:[],places:[],items:[],events:[],emotions:[],clarity:3,completeness:2,created:Date.now()});
+ saveQuick(){const kw=splitTags($('#qk').value);const body=($('#qc')||{}).value?$('#qc').value.trim():'';
+  if(!kw.length&&!body){toast('先写几个关键词或正文');return;}
+  S.dreams.unshift({id:uid(),title:$('#qt').value.trim()||kw.slice(0,3).join(' · ')||'无标题的梦',date:today(),keywords:kw,
+   content:body,tags:kw.slice(0,3),people:[],places:[],items:[],events:[],emotions:[],clarity:3,completeness:body?4:2,created:Date.now()});
   gainXP(15,'快速记梦');save();tab('diary');toast('已保存，稍后记得补全 🌙');},
  voice(id){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){toast('当前浏览器不支持语音输入');return;}
