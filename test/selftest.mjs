@@ -1,0 +1,41 @@
+// Dream World 自检：数据完整性 + 核心逻辑模拟（无依赖，node test/selftest.mjs）
+import {readFileSync} from 'fs';
+import vm from 'vm';
+let pass=0, fail=0;
+const ok=(name,cond)=>{cond?pass++:fail++;console.log((cond?'✓ ':'✗ ')+name);};
+const sandbox={window:{},console};
+vm.createContext(sandbox);
+vm.runInContext(readFileSync(new URL('../js/data.js',import.meta.url),'utf8'),sandbox);
+vm.runInContext(readFileSync(new URL('../js/knowledge.js',import.meta.url),'utf8'),sandbox);
+const D=sandbox.window.DW_DATA, K=sandbox.window.DW_KNOWLEDGE;
+ok('现实检验 7 种', D.realityChecks.length===7);
+ok('MILD/WBTB/WILD/SSILD 齐全', ['mild','wbtb','wild','ssild'].every(k=>D.trainings[k]&&D.trainings[k].steps.length>=5));
+ok('训练计划 7/14/21/30', D.plans.map(p=>p.days).join()=== '7,14,21,30' && D.plans.every(p=>p.tasks.length===p.days));
+ok('稳定方法 5 种', D.stabilize.length===5);
+ok('梦境控制 5 方向', D.control.length===5 && D.control.every(c=>c.goals.length===5));
+ok('探索任务 >=10', D.exploreTasks.length>=10);
+ok('暗示语 10 类每类>=5', Object.keys(D.affirmations).length===10 && Object.values(D.affirmations).every(a=>a.length>=5));
+ok('等级 30 级', D.levels.length===30);
+ok('成就 >=15 且可判定', D.achievements.length>=15 && D.achievements.every(a=>typeof a.check==='function'));
+ok('知识库 16 篇每篇>=400字', K.length===16 && K.every(k=>k.body.length>=400&&k.steps.length>=3&&k.tips&&k.caution));
+// CRUD/统计逻辑模拟（与 app.js 相同的数据结构）
+const store={dreams:[],xp:0};
+const add=d=>store.dreams.unshift({id:String(store.dreams.length),...d});
+add({title:'森林飞行',date:'2027-01-01',places:['森林'],people:['陌生人'],emotions:['自由'],tags:['飞行'],lucid:true,completeness:4});
+add({title:'学校追逐',date:'2027-01-01',places:['学校'],people:[],emotions:['紧张'],tags:['追逐'],lucid:false,completeness:3});
+add({title:'又见森林',date:'2026-12-31',places:['森林'],people:['陌生人'],emotions:['好奇'],tags:['森林'],lucid:false,completeness:5});
+ok('CRUD 新增/查询', store.dreams.length===3 && store.dreams.filter(d=>d.lucid).length===1);
+const freq=items=>{const m={};items.forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
+ok('重复元素统计', freq(store.dreams.flatMap(d=>d.places))[0].join()=== '森林,2');
+store.dreams[0].title='改名'; ok('CRUD 编辑', store.dreams[0].title==='改名');
+store.dreams=store.dreams.filter(d=>d.id!=='1'); ok('CRUD 删除', store.dreams.length===2);
+const backup=JSON.stringify(store); const restored=JSON.parse(backup);
+ok('导出/导入往返', restored.dreams.length===2);
+const level=xp=>Math.min(30,Math.floor(Math.sqrt(xp/60))+1);
+ok('等级计算', level(0)===1 && level(60)===2 && level(99999)===30);
+// 零网络请求检查
+const app=readFileSync(new URL('../js/app.js',import.meta.url),'utf8');
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ok('无外部网络引用', !/https?:\/\//.test(app+html.replace('http://www.w3.org','')));
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail?1:0);

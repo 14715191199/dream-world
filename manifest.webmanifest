@@ -1,0 +1,15 @@
+{
+  "name": "Dream World · 梦境探索与清明梦训练",
+  "short_name": "Dream World",
+  "description": "梦境日记、清明梦训练、梦境探索与睡前暗示",
+  "lang": "zh-CN",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1026",
+  "theme_color": "#0b1026",
+  "icons": [
+    {"src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
